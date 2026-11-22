@@ -511,6 +511,18 @@ function focusTodo(index) {
   input.setSelectionRange(input.value.length, input.value.length);
 }
 
+// Cmd/Ctrl+↑↓: swaps a to-do with the line above or below, which may be empty. Moving
+// past the last line adds one. Focus and the caret stay on the moved to-do.
+function moveTodo(index, delta, input) {
+  const target = index + delta;
+  if (target < 0) return;
+  if (target === state.todos.length) state.todos.push({ text: '', done: false });
+  [state.todos[index], state.todos[target]] = [state.todos[target], state.todos[index]];
+  const { selectionStart, selectionEnd } = input;
+  renderTodos(target);
+  document.querySelectorAll('.task-text')[target].setSelectionRange(selectionStart, selectionEnd);
+}
+
 function onTodoKey(e, index, check) {
   if (e.isComposing) return;
   const isLast = index === state.todos.length - 1;
@@ -531,6 +543,9 @@ function onTodoKey(e, index, check) {
     e.preventDefault();
     state.todos.splice(index, 1);
     renderTodos(index - 1);
+  } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && (e.metaKey || e.ctrlKey)) {
+    e.preventDefault();
+    moveTodo(index, e.key === 'ArrowUp' ? -1 : 1, e.target);
   } else if (e.key === 'ArrowDown') {
     e.preventDefault();
     focusTodo(index + 1);
@@ -658,6 +673,9 @@ for (const button of document.querySelectorAll('[data-format]')) {
    Init
    ========================================================================== */
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon, 20);
+if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+  for (const el of document.querySelectorAll('.mod-key')) el.textContent = '⌘';
+}
 
 buildRows();
 applyTimeFormat();

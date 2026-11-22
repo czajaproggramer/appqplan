@@ -210,6 +210,7 @@ Phones only (`PHONE_LAYOUT` = `(max-width: 720px)`, the same breakpoint as `styl
    - Shift+Enter toggles done.
    - Backspace on an empty extra line (beyond 5) removes it.
    - ↑/↓ move between lines.
+   - Cmd+↑/↓ (Mac) or Ctrl+↑/↓ swaps the to-do with the line above or below (`moveTodo`), empty lines included; moving past the last line adds one. Focus and the caret stay on the moved to-do. The hint shows ⌘ or Ctrl (`.mod-key`, set at startup like Print's shortcut).
 5. **Cmd/Ctrl+P** is caught in the capture phase by `print.js`, before all of the above.
 
 Hour keys only navigate when there's no Shift or Alt. That's why event names can't *start* with a digit, `-` or `=`. Alt is allowed for typing so characters like Polish `ą` (Option+a) work.
