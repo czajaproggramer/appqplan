@@ -1,12 +1,14 @@
-'use strict';
+// Print — exports the day as a portrait A4 PNG at 300 DPI, styled with the Ruled design
+// system. The page is drawn as SVG (units are millimetres), then rasterised, so it stays
+// sharp. Always prints times in 24h.
+import handFont from '../../ruled-design-system/fonts/patrick-hand-latin-400-normal.woff2?url';
+import sansFont from '../../ruled-design-system/fonts/karla-latin-500-normal.woff2?url';
+import { PRIORITY_TODOS, QUARTERS } from './config.js';
+import { download } from './download.js';
+import { CHECK_BOX, CHECK_TICK } from './icons.js';
+import { planner } from './planner.svelte.js';
+import { dayKey, formatDate, formatQuarter, formatRange } from './time.js';
 
-/* ==========================================================================
-   Print — exports the day as a portrait A4 PNG at 300 DPI, styled with the
-   Ruled design system. The page is drawn as SVG (units are millimetres),
-   then rasterised, so it stays sharp.
-   Always prints times in 24h. Uses state, dayKey, formatQuarter, formatRange, QUARTERS, PRIORITY_TODOS,
-   CHECK_BOX and CHECK_TICK from app.js.
-   ========================================================================== */
 const PAGE = {
   width: 210,
   height: 297,
@@ -32,13 +34,13 @@ const PAGE = {
 
 // Fonts are embedded in the SVG so the page renders in Patrick Hand and Karla.
 const FONT_FILES = [
-  { family: 'Patrick Hand', weight: 400, url: 'ruled-design-system/fonts/patrick-hand-latin-400-normal.woff2' },
-  { family: 'Karla', weight: 500, url: 'ruled-design-system/fonts/karla-latin-500-normal.woff2' },
+  { family: 'Patrick Hand', weight: 400, url: handFont },
+  { family: 'Karla', weight: 500, url: sansFont },
 ];
 let embeddedFontCss = '';
 let fontsReady = Promise.resolve();
 
-function loadEmbeddedFonts() {
+export function loadPrintFonts() {
   const toDataUrl = (blob) => new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
@@ -118,15 +120,15 @@ function buildDaySvg() {
   };
 
   // Date — hand-display
-  text(left, y + P.dateSize * 0.8, document.getElementById('date').textContent,
+  text(left, y + P.dateSize * 0.8, formatDate(planner.date),
     `${hand} font-size="${P.dateSize}" fill="${t.ink}"`);
   y += P.dateSize + 6;
 
   // To-do — ruled lines, a margin line, top priorities numbered in the margin
   sheetTitle('To do');
 
-  const priority = state.todos.slice(0, PRIORITY_TODOS);
-  const rest = state.todos.slice(PRIORITY_TODOS);
+  const priority = planner.todos.slice(0, PRIORITY_TODOS);
+  const rest = planner.todos.slice(PRIORITY_TODOS);
   const rowCount = Math.max(priority.length, rest.length);
   const rowH = Math.min(P.todoRowHeight, P.todoMaxHeight / rowCount);
   const taskSize = Math.min(P.todoTextSize, rowH * 0.55);
@@ -163,7 +165,7 @@ function buildDaySvg() {
 
   // Schedule — from 6:00 (or the hour of the earliest event) to 0:00, in two columns
   sheetTitle('Schedule');
-  const events = state.events
+  const events = planner.events
     .filter((ev) => ev.name.trim())
     .sort((a, b) => a.start - b.start);
   const firstHour = Math.min(P.scheduleStartHour, ...events.map((ev) => Math.floor(ev.start / 4)));
@@ -239,7 +241,6 @@ function buildDaySvg() {
   ].join('\n');
 }
 
-// Downloads the SVG and opens it in a new tab.
 // PNG from the browser has no resolution info; add a pHYs chunk so apps size it as A4.
 function crc32(bytes) {
   let crc = 0xffffffff;
@@ -285,38 +286,16 @@ async function renderPng() {
 }
 
 // Downloads the PNG and opens it in a new tab.
-async function printDay() {
+export async function printDay() {
   // Open the tab now, while the click still counts as a user action (otherwise it's blocked).
   const tab = window.open('', '_blank');
-  const fileName = `qplan-${dayKey(state.date)}.png`;
+  const fileName = `qplan-${dayKey(planner.date)}.png`;
   try {
     const url = URL.createObjectURL(await renderPng());
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    link.click();
+    download(url, fileName);
     if (tab) tab.location.href = url;
-    setTimeout(() => URL.revokeObjectURL(url), 60 * 1000);
   } catch (error) {
     tab?.close();
     console.error(error);
   }
 }
-
-document.getElementById('print').addEventListener('click', printDay);
-
-// Cmd/Ctrl+P exports the PNG instead of the browser's print dialog.
-// Capture phase, so it also works while typing in an event or a to-do.
-window.addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'p') {
-    e.preventDefault();
-    e.stopPropagation();
-    printDay();
-  }
-}, true);
-
-if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
-  document.getElementById('print-shortcut').textContent = 'Ctrl+P';
-}
-
-loadEmbeddedFonts();

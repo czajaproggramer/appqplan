@@ -1,6 +1,6 @@
 # Firebase (optional sync)
 
-QPlan works without an account. Signing in with Google syncs days and the time-format setting across devices through Firebase (Authentication + Firestore). The app code is in `sync.js`; how it works is in `architecture.md` §3 (cloud data) and §4 (`sync.js`).
+QPlan works without an account. Signing in with Google syncs days and the time-format setting across devices through Firebase (Authentication + Firestore). The app code is in `src/lib/sync.js`; how it works is in `architecture.md` §3 (cloud data) and §4 (`src/lib/sync.js`).
 
 ## One-time setup (Firebase console, about 10 minutes)
 
@@ -11,7 +11,7 @@ Free Spark plan, no billing account needed.
 3. **Authentication → Settings → Authorized domains** → Add domain → `q-plan.netlify.app` (and the final domain once chosen). `localhost` is there already.
 4. **Build → Firestore Database → Create database** → location **`eur3` (Europe)** → start in **production mode** → Create. The location can't be changed later.
 5. **Firestore Database → Rules** → replace everything with the contents of [`firestore.rules`](firestore.rules) → **Publish**.
-6. **Project settings** (gear icon) → **General → Your apps → Web (`</>`)** → nickname `QPlan web`, leave Hosting unchecked → Register. Copy the `firebaseConfig` object into `FIREBASE_CONFIG` at the top of `sync.js`.
+6. **Project settings** (gear icon) → **General → Your apps → Web (`</>`)** → nickname `QPlan web`, leave Hosting unchecked → Register. Copy the `firebaseConfig` object into `FIREBASE_CONFIG` at the top of `src/lib/sync.js`.
 
 The web config (including `apiKey`) is **not a secret**: it only identifies the project and ships to every browser. The security rules in step 5 are what protect each user's data. Never commit a service-account key.
 
@@ -27,11 +27,11 @@ Needs Java 11+.
 cd firebase && npx firebase-tools@15.34.1 emulators:start --project demo-qplan
 ```
 
-Then open http://localhost:5173/?emulators. The app talks to the local Auth and Firestore emulators instead of Firebase. The Google sign-in pop-up offers fake accounts. Emulator UI (data, users): http://localhost:4000.
+Start the app with `npm run dev` in another terminal, then open http://localhost:5173/?emulators. For a second device, open http://127.0.0.1:5173/?emulators. The app talks to the local Auth and Firestore emulators instead of Firebase. The Google sign-in pop-up offers fake accounts. Emulator UI (data, users): http://localhost:4000.
 
 ## Google Calendar sync: one-time setup (about 20 minutes)
 
-Logged-in users can send their QPlan blocks to a separate "QPlan" calendar in their Google account (one way: QPlan → Google). The browser part is `calendar.js`; the server part is three Netlify Functions in `netlify/functions/`. Everything below happens in the same Google project Firebase created (`qplan-5c4d7`).
+Logged-in users can send their QPlan blocks to a separate "QPlan" calendar in their Google account (one way: QPlan → Google). The browser part is `src/lib/calendar.js`; the server part is three Netlify Functions in `netlify/functions/`. Everything below happens in the same Google project Firebase created (`qplan-5c4d7`).
 
 ### 1. Turn on the Calendar API
 https://console.cloud.google.com → project picker at the top → **qplan-5c4d7** → **APIs & Services → Library** → search **Google Calendar API** → **Enable**.
@@ -68,7 +68,7 @@ Then **Deploys → Trigger deploy → Deploy site** so the functions pick them u
 `firestore.rules` changed for this feature: paste it into **Firestore Database → Rules** again and **Publish**.
 
 ### 7. Send me
-- The **Client ID** (it's public; it goes into `calendar.js`). Never the secret.
+- The **Client ID** (it's public; it goes into `src/lib/calendar.js`). Never the secret.
 
 ### Google verification: not needed
-`calendar.app.created` is a **non-sensitive** scope (confirmed in the console, Oct 2026), and so are `openid` and `email`. So people connecting see no "unverified app" warning, there's no user cap, and the app needs no Google review, as long as the consent screen has no logo and requests no other scopes. Adding a sensitive scope later (e.g. reading the person's other calendars) would bring in verification: a privacy policy covering Google data on the app's domain (B-009), the domain verified in Search Console (D-004) and a demo video.
+`calendar.app.created` is a **non-sensitive** scope (confirmed in the console, Oct 2026), and so are `openid` and `email`. So people connecting see no "unverified app" warning, there's no user cap, and the app needs no Google review, as long as the consent screen has no logo and requests no other scopes. Adding a sensitive scope later (e.g. reading the person's other calendars) would bring in verification: a privacy policy covering Google data on the app's domain , the domain verified in Search Console and a demo video.

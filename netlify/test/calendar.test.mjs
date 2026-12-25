@@ -1,5 +1,5 @@
 // Runs the real calendar functions against the Firestore/Auth emulators and a fake Google.
-// Start the emulators first (firebase/README.md), then: npm run test:calendar
+// Run with: npm run test:calendar (starts and stops the emulators)
 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
 process.env.FIREBASE_PROJECT_ID = 'demo-qplan';

@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Shared styles: tokens, base, and the pieces several components use (paper sheet, button,
+   keyboard hint). Everything else is in the component it belongs to.
+   ========================================================================== */
+
+/* ==========================================================================
+   App tokens — everything else comes from ruled-design-system/tokens.css.
+   ========================================================================== */
+:root {
+  /* Ruled's hour is 64px, which makes a 15-min row 16px — too short for a
+     hand-note event title. The planner works in 15-min rows, so an hour is taller. */
+  --hour-height: 96px;
+  --row-height: calc(var(--hour-height) / 4);
+  --label-width: 56px;          /* schedule time labels */
+  --lane-offset: 64px;          /* where events start */
+  --todo-width: 440px;
+  --page-max-width: 1160px;
+  --view-switch-height: 65px;   /* phones: the To do | Schedule switch */
+
+  /* Event colours — light tints from Ruled, picked at random per event.
+     Yellow is left out: it's the to-do highlighter. All keep ink text well above AA. */
+  --event-peach: var(--note-peach);
+  --event-sage: var(--note-sage);
+  --event-rose: color-mix(in srgb, var(--rule-margin) 75%, var(--paper-sheet));
+  --event-sky: color-mix(in srgb, var(--pencil) 22%, var(--paper-sheet));
+
+  /* Ruled has no status colours. Green: the "synced" dot. Red: deleting the account. */
+  --status-synced: #3e9a58;
+  --danger: #a3372a;            /* white text on it: 6.5:1 */
+  --on-danger: #fffdf8;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+kbd {
+  font: 500 12px/16px var(--font-sans);
+  letter-spacing: 0.04em;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-1);
+  background: var(--paper-sheet);
+}
+
+/* ==========================================================================
+   Paper (sheet)
+   ========================================================================== */
+.paper {
+  position: relative;
+  background: var(--paper-sheet);
+  color: var(--ink);
+  border-radius: var(--radius-0);
+  box-shadow: var(--shadow-sheet);
+  padding: var(--space-6) var(--space-6) var(--space-8);
+}
+.paper--stacked { box-shadow: var(--shadow-stack); }
+.paper--ruled {
+  background-image: repeating-linear-gradient(to bottom,
+    transparent 0, transparent calc(var(--rule-pitch) - 1px),
+    var(--rule) calc(var(--rule-pitch) - 1px), var(--rule) var(--rule-pitch));
+  background-position: 0 var(--space-6);
+  background-origin: border-box;
+}
+.paper--margin { padding-left: calc(var(--space-16) + var(--space-4)); }
+.paper--margin::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--space-16);
+  width: 1px;
+  background: var(--rule-margin);
+}
+
+/* Titles take one ruled line and sit on it */
+.sheet-title {
+  display: flex;
+  align-items: flex-end;
+  height: var(--rule-pitch);
+  margin: 0;
+  padding-bottom: var(--space-1);
+}
+
+/* ==========================================================================
+   Button
+   ========================================================================== */
+.btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-1);
+  background: none;
+  color: var(--ink);
+  font: 400 20px/28px var(--font-hand);
+  cursor: pointer;
+  transition: background-color .12s, border-color .12s;
+}
+.btn--quiet { border-color: var(--line); }
+.btn--quiet:hover:not(:disabled),
+.btn--ghost:hover { background: var(--paper-sunk); }
+.btn--ghost { color: var(--ink-muted); padding: 0 var(--space-2); }
+.btn--ghost:hover { color: var(--ink); }
+.btn--icon { width: 36px; height: 36px; padding: 0; justify-content: center; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn svg { display: block; }
+.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.btn--danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+.btn--danger:hover { background: color-mix(in srgb, var(--danger) 88%, var(--ink)); }
+
+/* Keyboard hints under the sheets */
+.hint {
+  margin: var(--space-4) 0 0;
+  color: var(--ink-muted);
+  line-height: 24px;
+}
+
+/* ==========================================================================
+   Layout: on desktop the page fits the viewport, on phones (≤ 720px, PHONE_LAYOUT in
+   config.js) it scrolls and drops the keyboard hints and the margin line
+   ========================================================================== */
+@media (min-width: 721px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+}
+
+@media (max-width: 720px) {
+  .hint { display: none; }
+  .paper--margin { padding-left: var(--space-6); }
+  .paper--margin::before { display: none; }
+}
