@@ -1,11 +1,16 @@
 {
   "name": "qplan",
   "private": true,
-  "description": "The app is static and needs no install. These dependencies are only for the Netlify Functions in netlify/functions/.",
+  "description": "QPlan's tests, and the dependency of the Netlify Functions in netlify/functions/ (firebase-admin).",
   "scripts": {
-    "test:calendar": "node netlify/test/calendar.test.mjs"
+    "test:calendar": "npx --yes firebase-tools@15.34.1 emulators:exec --config firebase/firebase.json --project demo-qplan \"node netlify/test/calendar.test.mjs\"",
+    "test": "npm run test:app && npm run test:calendar",
+    "test:app": "playwright test"
   },
   "dependencies": {
     "firebase-admin": "13.10.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
   }
 }
