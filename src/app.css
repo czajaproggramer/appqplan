@@ -15,7 +15,8 @@
   --lane-offset: 64px;          /* where events start */
   --todo-width: 440px;
   --page-max-width: 1160px;
-  --view-switch-height: 65px;   /* phones: the To do | Schedule switch */
+  --phone-header-height: 110px; /* phones: the logo and date rows, pinned to the top */
+  --view-switch-height: 66px;   /* phones: the To do | Schedule switch, pinned to the bottom */
 
   /* Event colours — light tints from Ruled, picked at random per event.
      Yellow is left out: it's the to-do highlighter. All keep ink text well above AA. */
@@ -141,6 +142,9 @@ kbd {
 }
 
 @media (max-width: 720px) {
+  /* Scrolling to something doesn't leave it under the pinned header or switch */
+  html { scroll-padding-block: var(--phone-header-height) var(--view-switch-height); }
+  body { padding-bottom: var(--view-switch-height); }
   .hint { display: none; }
   .paper--margin { padding-left: var(--space-6); }
   .paper--margin::before { display: none; }

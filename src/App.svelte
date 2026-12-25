@@ -42,11 +42,6 @@
 
 <Header />
 
-<!-- Phones only -->
-<div class="view-switch">
-  <Segmented label="Show" options={{ todo: 'To do', schedule: 'Schedule' }} value={view} onselect={showView} />
-</div>
-
 <main class="page" data-view={view}>
   <TodoList />
   <Schedule />
@@ -55,6 +50,11 @@
 <footer class="page-footer">
   <install class="install" manifest="manifest.json"></install>
 </footer>
+
+<!-- Phones only, at the bottom of the screen -->
+<div class="view-switch">
+  <Segmented label="Show" options={{ todo: 'To do', schedule: 'Schedule' }} value={view} onselect={showView} />
+</div>
 
 <MergeDialog />
 <DeleteAccountDialog />
@@ -104,14 +104,15 @@
     .page[data-view="todo"] :global(.schedule-section),
     .page[data-view="schedule"] :global(.todo-section) { display: none; }
 
-    /* Stays at the top while the page scrolls */
+    /* Always at the bottom of the screen; body leaves room for it (app.css) */
     .view-switch {
       display: block;
-      position: sticky;
-      top: 0;
+      position: fixed;
+      inset: auto 0 0;
       z-index: 5;
       height: var(--view-switch-height);
-      padding: var(--space-4) var(--space-4) var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      border-top: 1px solid var(--line);
       background: var(--paper);
     }
     .view-switch :global(.segmented) { display: flex; margin: 0; }

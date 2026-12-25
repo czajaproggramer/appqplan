@@ -105,13 +105,20 @@
     .header-actions { justify-self: start; }
   }
 
-  /* Phones: the logo, then the avatar and the menu button on the right; the date below */
+  /* Phones: the logo, then the avatar and the menu button on the right; the date below.
+     Pinned to the top: it never moves, whichever sheet is open and however far the page scrolls. */
   @media (max-width: 720px) {
     .page-header {
       grid-template-columns: 1fr auto;
       grid-template-areas: "brand actions" "nav nav";
-      row-gap: var(--space-3);
-      padding: var(--space-6) var(--space-4) 0;
+      grid-template-rows: 40px 1fr;
+      row-gap: var(--space-1);
+      position: sticky;
+      top: 0;
+      height: var(--phone-header-height);
+      z-index: 6;   /* its menus open over the schedule's title and the bottom switch */
+      padding: var(--space-3) var(--space-4) 0;
+      background: var(--paper);
     }
     .brand { grid-area: brand; }
     .day-nav { grid-area: nav; }
