@@ -1,4 +1,4 @@
-const { test, expect, TODAY } = require('./planner');
+import { test, expect, TODAY } from './planner.js';
 
 const TOMORROW = '2026-03-12';
 const emptyTodos = (n) => Array.from({ length: n }, () => ({ text: '', done: false }));

@@ -1,4 +1,4 @@
-const { test, expect } = require('./planner');
+import { test, expect } from './planner.js';
 
 test.beforeEach(({ planner }) => planner.open());
 

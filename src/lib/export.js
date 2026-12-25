@@ -1,10 +1,8 @@
-'use strict';
-
-/* ==========================================================================
-   Export events — the shown day's events as one iCalendar (.ics) file,
-   which Apple Calendar, Google Calendar and Outlook can import.
-   Uses state and dayKey from app.js.
-   ========================================================================== */
+// Export events — the shown day's events as one iCalendar (.ics) file, which Apple Calendar,
+// Google Calendar and Outlook can import.
+import { download } from './download.js';
+import { planner } from './planner.svelte.js';
+import { dayKey } from './time.js';
 
 // Local wall time → UTC in iCalendar form, e.g. 20260924T073000Z. DST is handled by Date.
 const icsDate = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -36,10 +34,10 @@ function foldLine(line) {
 const quarterToDate = (day, q) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, q * 15);
 
 function buildIcs() {
-  const key = dayKey(state.date);
+  const key = dayKey(planner.date);
   const stamp = icsDate(new Date());
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//QPlan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-  state.events
+  planner.events
     .filter((ev) => ev.name.trim())
     .sort((a, b) => a.start - b.start)
     .forEach((ev) => {
@@ -47,8 +45,8 @@ function buildIcs() {
         'BEGIN:VEVENT',
         `UID:${key}-${ev.id}@qplan`,   // stable, so re-importing updates instead of duplicating
         `DTSTAMP:${stamp}`,
-        `DTSTART:${icsDate(quarterToDate(state.date, ev.start))}`,
-        `DTEND:${icsDate(quarterToDate(state.date, ev.end))}`,
+        `DTSTART:${icsDate(quarterToDate(planner.date, ev.start))}`,
+        `DTEND:${icsDate(quarterToDate(planner.date, ev.end))}`,
         `SUMMARY:${icsText(ev.name.trim())}`,
         'END:VEVENT',
       );
@@ -57,13 +55,7 @@ function buildIcs() {
   return `${lines.map(foldLine).join('\r\n')}\r\n`;
 }
 
-function exportEvents() {
+export function exportEvents() {
   const url = URL.createObjectURL(new Blob([buildIcs()], { type: 'text/calendar' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `qplan-events-${dayKey(state.date)}.ics`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60 * 1000);
+  download(url, `qplan-events-${dayKey(planner.date)}.ics`);
 }
-
-document.getElementById('export').addEventListener('click', exportEvents);

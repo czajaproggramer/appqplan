@@ -1,5 +1,5 @@
-const fs = require('node:fs/promises');
-const { test, expect } = require('./planner');
+import fs from 'node:fs/promises';
+import { test, expect } from './planner.js';
 
 const readDownload = async (download) => fs.readFile(await download.path());
 

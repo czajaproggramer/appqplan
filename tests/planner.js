@@ -1,6 +1,6 @@
 // The one place that knows how to find things on the page. Specs describe what a person does
 // and sees; when the markup changes, only this file should need an edit.
-const { test: base, expect } = require('@playwright/test');
+import { test as base, expect } from '@playwright/test';
 
 // A Wednesday morning. The clock keeps running from here.
 const NOW = '2026-03-11T10:20:00+01:00';
@@ -11,7 +11,7 @@ class Planner {
     this.page = page;
     this.keys = page.keyboard;
 
-    this.date = page.locator('#date');
+    this.date = page.locator('.date-button');
     this.previousDay = page.getByRole('button', { name: 'Previous day' });
     this.nextDay = page.getByRole('button', { name: 'Next day' });
     this.picker = page.getByRole('dialog', { name: 'Choose a day' });
@@ -94,4 +94,4 @@ const test = base.extend({
   },
 });
 
-module.exports = { test, expect, TODAY };
+export { test, expect, TODAY };

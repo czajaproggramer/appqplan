@@ -1,16 +1,22 @@
 {
   "name": "qplan",
   "private": true,
-  "description": "QPlan's tests, and the dependency of the Netlify Functions in netlify/functions/ (firebase-admin).",
+  "description": "QPlan: a keyboard-first one-day planner",
   "scripts": {
     "test:calendar": "npx --yes firebase-tools@15.34.1 emulators:exec --config firebase/firebase.json --project demo-qplan \"node netlify/test/calendar.test.mjs\"",
     "test": "npm run test:app && npm run test:calendar",
-    "test:app": "playwright test"
+    "test:app": "playwright test",
+    "dev": "vite",
+    "build": "vite build"
   },
   "dependencies": {
     "firebase-admin": "13.10.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1"
-  }
+    "@playwright/test": "1.66.1",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "svelte": "5.63.0",
+    "vite": "8.4.6"
+  },
+  "type": "module"
 }
