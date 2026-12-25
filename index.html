@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="logos/1-q-tick-icon.svg">
   <link rel="stylesheet" href="ruled-design-system/tokens.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json" />
 </head>
 <body>
   <header class="page-header">
@@ -111,12 +112,14 @@
   <footer class="page-footer">
     <!-- Plain Netlify form: detected at deploy time, submitted by the browser with no JavaScript.
          Submissions appear in the Netlify dashboard under Forms → product-updates. -->
-    <form class="updates" name="product-updates" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <!-- <form class="updates" name="product-updates" method="POST" data-netlify="true" netlify-honeypot="bot-field">
       <p class="updates-honeypot"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <label for="updates-email" class="updates-text sans-body">Please leave your email if you would like to get product updates.</label>
       <input id="updates-email" class="updates-input" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
       <button class="btn btn--quiet" type="submit">Sign up</button>
-    </form>
+    </form> -->
+    <install style="background: var(--ink); color: white; font-family: var(--font-sans); font-size: 12px;" manifest="manifest.json"></install>
+    
   </footer>
 
   <!-- First log-in when this device and the account both have saved days -->

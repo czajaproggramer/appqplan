@@ -686,6 +686,9 @@ kbd {
     height: 100vh;
     height: 100dvh;
   }
+  install {
+    display: none;
+  }
   .page-header { width: 100%; }
   .page {
     flex: 1;
