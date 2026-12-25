@@ -29,9 +29,6 @@ QPlan is a keyboard-first, one-day planner that runs entirely in the browser. Ea
 | `netlify.toml` | Tells Netlify to publish the repo root with no build, and where the functions are. | — |
 | `CLAUDE.md` | Rules for agent sessions. Read it. | — |
 | `.claude/launch.json` | Local preview server (`planner`: Python static server on port 5173). | Tracked, so possibly served; harmless |
-| `.claude/skills/work/` | The `/work` skill for the growth program. Not part of the app. | Not tracked |
-| `marketing/` | Node tooling for promo videos and screenshots (Playwright). Has its own `package.json`, kept out of the root so Netlify never installs it. Output in `marketing/out/` is git-ignored. See §8. | Only if committed (it's static files, harmless) |
-| `progress/` | Private growth-program notes. **Git-ignored** because the repo is public. Never commit it. | No |
 
 ---
 
@@ -94,7 +91,7 @@ Module-level variables alongside: `nextEventId`, `lastHourPress` (for double-pre
 - Keys use the **local** date (`dayKey()`), not UTC.
 - Access goes through `storageGet` / `storageSet`, which swallow errors (private mode, storage full), so the app keeps working without saving.
 - A one-time migration at the top of the State section moves old `quickplanner:*` keys to `qplan:*`.
-- **Never change these keys or shapes without a migration that keeps old days loading.** The marketing scripts (§8) also write these keys directly.
+- **Never change these keys or shapes without a migration that keeps old days loading.**
 - `saveDay()` writes only when the day actually changed (it compares with what's stored), and then calls `syncHooks.dayChanged(key)`. Opening a day never counts as a change.
 
 ### Cloud (Firestore, only for logged-in people)
@@ -268,19 +265,7 @@ The print reads the same tokens at runtime, so a token change shows up in both.
 
 ---
 
-## 8. Marketing tooling (`marketing/`)
-
-Separate Node project (`playwright-core`, `ffmpeg` required). It drives the **real app** on `localhost:5173`, so it depends on app internals:
-
-- `video/record.mjs` seeds `localStorage` (`qplan:day:*`, `qplan:settings`) before the app loads, then plays a scripted day from `video/days/*.json` as real key presses (`Digit8`, `Equal`, `ArrowDown`, `Enter`…). It crops the schedule sheet.
-- `video/make.mjs` (`npm run video -- video/days/<name>.json`) adds a hook band and an end card styled with Ruled tokens, and builds a 1080 × 1920 video into `out/`.
-- `carousel/seed.html` fills today with a sample day for screenshots.
-
-**If you change keyboard controls, storage keys, or the schedule's DOM and layout, check that these scripts still work.**
-
----
-
-## 9. Where to change things
+## 8. Where to change things
 
 | To change… | Edit |
 |---|---|
@@ -292,7 +277,7 @@ Separate Node project (`playwright-core`, `ffmpeg` required). It drives the **re
 | Row height and schedule spacing | `--hour-height`, `--label-width`, `--lane-offset` in `styles.css` |
 | The printed page | `PAGE` and `buildDaySvg()` in `print.js` |
 | The calendar export | `buildIcs()` in `export.js` |
-| Saved data shape | `saveDay` and `showDay` in `app.js`, plus a migration (see `CLAUDE.md`), plus the marketing seed scripts |
+| Saved data shape | `saveDay` and `showDay` in `app.js`, plus a migration (see `CLAUDE.md`) |
 | Header, footer, page structure | `index.html` |
 | Google Calendar: what is sent and how | `syncDay`/`desiredEvents` in `netlify/lib/calendar.mjs`; menu and triggers in `calendar.js` |
 | Phone header menu, To do \| Schedule switch | `mobile.js`, and the Mobile section at the end of `styles.css` |
@@ -300,9 +285,9 @@ Separate Node project (`playwright-core`, `ffmpeg` required). It drives the **re
 
 ---
 
-## 10. Rules (from `CLAUDE.md` and owner decisions)
+## 9. Rules (from `CLAUDE.md` and owner decisions)
 
-- The repo is public: no secrets, no `.env`, no revenue figures, nothing from `progress/`.
+- The repo is public: no secrets, no `.env`.
 - Don't break saved data: keep the `qplan:day:YYYY-MM-DD` and `qplan:settings` format, or migrate.
-- Don't add user-facing features that weren't asked for or approved in `progress/plan.md`. Offer them instead. Examples already rejected: dark mode, a keyboard-driven date picker.
+- Don't add user-facing features that weren't asked for. Offer them instead. Examples already rejected: dark mode, a keyboard-driven date picker.
 - Keep it static: no build step, no framework, no runtime dependencies in the app, except Google's: the Firebase SDK (`sync.js`, only for people who log in) and Google Identity Services (`calendar.js`, only when connecting Google Calendar). Server code lives only in `netlify/functions/`.
