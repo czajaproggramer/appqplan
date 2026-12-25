@@ -173,11 +173,11 @@
     .schedule { flex: 1; min-height: 0; overflow-y: auto; }
   }
 
-  /* Phones: the title and time format stay pinned under the To do | Schedule switch */
+  /* Phones: the title and time format stay pinned under the header */
   @media (max-width: 720px) {
     .sheet-head {
       position: sticky;
-      top: var(--view-switch-height);
+      top: var(--phone-header-height);
       z-index: 4;
       margin: 0 calc(-1 * var(--space-6));
       padding: 0 var(--space-6) var(--space-2);

@@ -162,7 +162,7 @@ Only for logged-in people: the calendar items are hidden while logged out. Setup
 - Component styles are scoped by Svelte. Use `:global(...)` only to style another component's elements.
 - Layout:
   - **≥ 721px:** the page fits the viewport, and the schedule scrolls inside its own sheet.
-  - **≤ 720px (phones):** one sheet at a time, chosen with the sticky To do | Schedule switch; the whole page scrolls. The schedule's title and time format are sticky too, just under the switch. Export and Print are in the menu. No keyboard hints, and the to-do sheet has no margin line or priority numbers.
+  - **≤ 720px (phones):** one sheet at a time, chosen with the To do | Schedule switch fixed to the bottom of the screen; the whole page scrolls. The header (logo, account, menu, date and day arrows) stays pinned to the top, and so do the schedule's title and time format, just under it. Export and Print are in the menu. No keyboard hints, and the to-do sheet has no margin line or priority numbers.
   - **721–860px:** the header stacks (logo, then date, then actions).
   - **`(hover: none)` (touch screens):** the bin, extend and shorten buttons are always visible on events.
 - Light theme only. Ruled ships a dark theme, but **the owner rejected dark mode**. Don't enable it.

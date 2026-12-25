@@ -15,6 +15,39 @@ test('shows one sheet at a time', async ({ planner, page }) => {
   await expect(planner.todoSheet).toBeVisible();
 });
 
+test('the header stays at the top and the switch at the bottom', async ({ planner, page }) => {
+  const todo = page.getByRole('button', { name: 'To do', exact: true });
+  const schedule = page.getByRole('button', { name: 'Schedule', exact: true });
+  const screen = page.viewportSize().height;
+  const expectSwitchAtBottom = async () => {
+    for (const button of [todo, schedule]) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+      expect((await button.boundingBox()).y).toBeGreaterThan(screen - 80);
+    }
+  };
+  const header = [page.getByRole('img', { name: 'QPlan' }), page.getByRole('button', { name: 'Menu' }), planner.previousDay, planner.date, planner.nextDay];
+  const headerPlaces = () => Promise.all(header.map((item) => item.boundingBox()));
+  await expectSwitchAtBottom();
+  const places = await headerPlaces();
+
+  await schedule.tap();   // scrolls down to the current time
+  await expect(planner.cursor).toBeInViewport();
+  await expectSwitchAtBottom();
+  for (const item of header) await expect(item).toBeInViewport({ ratio: 1 });
+  expect(await headerPlaces()).toEqual(places);   // not a pixel of movement
+
+  await todo.tap();
+  expect(await headerPlaces()).toEqual(places);
+  await schedule.tap();
+
+  await planner.nextDay.tap();
+  await expect(planner.date).toContainText('12 March');
+  await planner.date.tap();
+  await expect(planner.picker).toBeInViewport({ ratio: 1 });
+  await planner.picker.getByRole('button', { name: /11 March/ }).tap();
+  await expect(planner.date).toContainText('11 March');
+});
+
 test('a tap adds an event, the buttons resize and delete it', async ({ planner, page }) => {
   await page.getByRole('button', { name: 'Schedule', exact: true }).tap();
   const cursor = await planner.cursor.boundingBox();
